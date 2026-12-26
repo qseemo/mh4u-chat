@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MH Chat">
+<meta name="theme-color" content="#14110d">
+<title>MH4U Chat</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2314110d'/%3E%3Cpath d='M44 52h92a10 10 0 0 1 10 10v48a10 10 0 0 1-10 10H86l-26 22v-22H44a10 10 0 0 1-10-10V62a10 10 0 0 1 10-10z' fill='%23e0a43a'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#14110d;--panel:#1e1a14;--line:#2c261d;--ink:#efe6d6;--dim:#a69a86;--acc:#e0a43a;--me:#3a2f1c;--ok:#7fc77a;--warn:#e0703a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+header .st{margin-left:auto;font-size:13px;color:var(--dim);text-align:right;line-height:1.3}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:5px;vertical-align:middle}
+.dot.on{background:var(--ok)}.dot.wait{background:var(--acc)}
+nav{display:flex;background:var(--panel);border-bottom:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;padding:12px 4px;color:var(--dim);font-size:15px;border-bottom:2px solid transparent;position:relative;min-height:44px}
+nav button.sel{color:var(--ink);border-bottom-color:var(--acc)}
+nav .badge{position:absolute;top:6px;margin-left:3px;background:var(--acc);color:#14110d;border-radius:9px;font-size:11px;padding:0 5px;font-weight:700}
+</style>
+<header>
+  <h1>MH4U Chat</h1>
+  <div class="st"><div id="relayst"><span class="dot"></span>non collegato</div><div id="gamest">Gioco: ?</div></div>
+</header>
+<nav id="tabs">
+  <button data-t="room" class="sel">Stanza</button>
+  <button data-t="global">Global</button>
+  <button data-t="general">MH4U</button>
+  <button data-t="friends">Amici</button>
+</nav>
+
+<style>
+main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.info{padding:8px 14px;font-size:13px;color:var(--dim);border-bottom:1px solid var(--line)}
+.info b{color:var(--ink)}
+#lines{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
+.ln{max-width:86%;padding:7px 11px;border-radius:14px;background:var(--panel);align-self:flex-start;overflow-wrap:anywhere}
+.ln.me{background:var(--me);align-self:flex-end}
+.ln .who{font-size:12px;color:var(--acc);font-weight:600;margin-bottom:1px}
+.ln .t{font-size:11px;color:var(--dim);margin-left:6px;font-weight:400}
+.ln.sys{background:none;color:var(--dim);font-size:13px;align-self:center;text-align:center}
+.share{font-size:13px;margin-top:4px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.empty{color:var(--dim);text-align:center;margin:auto;font-size:14px;padding:20px;max-width:340px}
+form.say{display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+form.say input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:10px 14px;font-size:16px;outline:none}
+form.say input:focus{border-color:var(--acc)}
+form.say button{background:var(--acc);color:#14110d;border:0;border-radius:20px;padding:0 18px;font-weight:700;min-height:44px}
+form.say button:disabled,form.say input:disabled{opacity:.45}
+.friends{flex:1;overflow-y:auto}
+.fr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px;min-height:56px}
+.fr .n{font-weight:600}.fr .c{font-size:12px;color:var(--dim)}
+.fr .badge{margin-left:auto;background:var(--acc);color:#14110d;border-radius:9px;font-size:12px;padding:1px 7px;font-weight:700}
+.back{background:none;border:0;color:var(--acc);padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);min-height:44px}
+</style>
+<main id="main"></main>
+
+<style>
+#setup{position:fixed;inset:0;background:var(--bg);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 18px 30px;display:none}
+#setup h2{font-size:26px;line-height:1.1;margin:6px 0 10px}
+#setup p{color:var(--dim);margin:8px 0;font-size:15px}
+#setup textarea{width:100%;height:150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace}
+#setup label{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:15px}
+#setup input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+#setup .go{width:100%;background:var(--acc);color:#14110d;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:17px;min-height:48px}
+#setup .err{color:var(--warn);min-height:1.4em;font-size:14px}
+#setup ol{padding-left:20px;color:var(--dim);font-size:15px}
+#setup code{background:var(--panel);padding:1px 5px;border-radius:5px;font-size:13px}
+.menu{display:flex;gap:8px;padding:8px 14px;border-top:1px solid var(--line)}
+.menu button{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--dim);font-size:13px;min-height:40px}
+</style>
+<div id="setup">
+  <h2>Chat di MH4U sul telefono</h2>
+  <p>Questa pagina usa la tua stessa identità della chat del gioco, quindi gli altri ti vedono come sempre.</p>
+  <ol>
+    <li>Sul PC apri <code>chat.txt</code> (accanto a <code>MH4U-mod.exe</code>, nella cartella del gioco) con il Blocco note.</li>
+    <li>Copia tutto il testo e mandalo al telefono (per esempio come nota a te stesso).</li>
+    <li>Incollalo qui sotto.</li>
+  </ol>
+  <textarea id="paste" placeholder="Incolla qui il contenuto di chat.txt" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <label><input type="checkbox" id="remember" checked> Ricorda su questo telefono</label>
+  <div class="err" id="err"></div>
+  <button class="go" id="go">Collegati</button>
+  <p style="margin-top:18px">La riga <code>secret</code> è la tua identità in chat: tienila solo per te. Senza "Ricorda" la pagina non salva niente e la dovrai incollare a ogni apertura.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/nostr-tools@2.10.4/lib/nostr.bundle.js"></script>
+<script>
+{
+const NT = window.NostrTools;
+const KIND_CHANNEL = 25910, KIND_PRESENCE = 25911, KIND_DIRECT = 25912;
+const TAG_GLOBAL = 'mhchat-global', TAG_GAME = 'mhchat-mh4u', TAG_PRESENCE = 'mhchat-presence';
+const MAX_TEXT = 200, MAX_AGE = 300, ONLINE_WITHIN = 150, PRESENCE_EVERY = 60, KEEP = 150;
+const DEFAULT_RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.primal.net'];
+const CROCK = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const STORE = 'mh4u-chat-v1';
+
+const $ = id => document.getElementById(id);
+const hexToBytes = h => Uint8Array.from(h.match(/../g).map(b => parseInt(b, 16)));
+const now = () => Math.floor(Date.now() / 1000);
+const clean = (s, n) => {
+  s = String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+  const enc = new TextEncoder().encode(s);
+  if (enc.length <= n) return s;
+  let out = '';
+  for (const ch of s) { if (new TextEncoder().encode(out + ch).length > n) break; out += ch; }
+  return out;
+};
+const hhmm = t => new Date(t * 1000).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+
+// ---- state
+const S = {
+  sk: null, pk: '', name: '', code: '', relays: [], friends: {},   // friends: key -> {name, mutual}
+  lines: { room: [], global: [], general: [] }, dm: {},              // dm: key -> lines
+  unread: { room: 0, global: 0, general: 0, friends: 0 }, dmUnread: {},
+  online: {}, seen: new Set(), seenOrder: [],
+  tab: 'room', peer: null,
+  game: { seen: 0, inRoom: false, room: '', bridgeAt: 0 },
+  presenceAt: 0, hello: true, lastSend: 0, conv: {}
+};
+
+// ---- chat.txt
+function parseChatTxt(text) {
+  const out = { secret: '', name: '', relays: [], friends: {} };
+  for (const raw of text.split(/\r?\n/)) {
+    const l = raw.replace(/\s+$/, '');
+    if (!l || l[0] === '#') continue;
+    const p = l.split('\t');
+    if (p.length < 2) p.splice(0, p.length, ...l.split(/\s+/));  // (some notes apps turn tabs into spaces)
+    const k = p[0], v = p[1] || '';
+    if (k === 'secret' && /^[0-9a-fA-F]{64}$/.test(v)) out.secret = v.toLowerCase();
+    else if (k === 'name') out.name = clean(p.slice(1).join(' '), 24);
+    else if (k === 'relays') out.relays = p.slice(1).join(' ').split(' ').filter(r => r.startsWith('wss://'));
+    else if (k === 'friend' && /^[0-9a-fA-F]{64}$/.test(v)) out.friends[v.toLowerCase()] = { name: clean(p.slice(2, p.length > 3 ? -1 : undefined).join(' ') || '?', 24), mutual: p[p.length - 1] === '1' && p.length > 3 };
+  }
+  return out;
+}
+function friendCode(pkHex) {
+  const data = new Uint8Array([...new TextEncoder().encode('mh-chat-code:'), ...hexToBytes(pkHex)]);
+  return crypto.subtle.digest('SHA-256', data).then(buf => {
+    const b = new Uint8Array(buf); let v = 0n;
+    for (let i = 0; i < 8; i++) v = (v << 8n) | BigInt(b[i]);
+    let c = ''; for (let i = 0; i < 12; i++) c += CROCK[Number((v >> BigInt(59 - 5 * i)) & 31n)];
+    return c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8);
+  });
+}
+
+// ---- relays
+const conns = [];
+function connectAll() {
+  for (const url of S.relays) {
+    let c = conns.find(x => x.url === url);
+    if (!c) { c = { url, ws: null, open: false, wait: 1000, timer: 0 }; conns.push(c); }
+    if (!c.ws || c.ws.readyState > 1) open(c);
+  }
+  showRelays();
+}
+function open(c) {
+  clearTimeout(c.timer);
+  let ws;
+  try { ws = new WebSocket(c.url); } catch (e) { retry(c); return; }
+  c.ws = ws; c.open = false;
+  ws.onopen = () => {
+    c.open = true; c.wait = 1000; showRelays();
+    const since = now() - 60;
+    ws.send(JSON.stringify(['REQ', 'mhchat',
+      { kinds: [KIND_CHANNEL], '#t': [TAG_GLOBAL, TAG_GAME], since },
+      { kinds: [KIND_PRESENCE], '#t': [TAG_PRESENCE], since },
+      { kinds: [KIND_DIRECT], '#p': [S.pk], since }]));
+    if (!S.helloSent || now() - S.helloSent > 20) { S.helloSent = now(); bridge({ k: 'hello' }); }
+    presenceMaybe(true);
+  };
+  ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m[0] === 'EVENT' && m[2]) received(m[2]); } catch (_) {} };
+  ws.onclose = () => { c.open = false; showRelays(); retry(c); };
+  ws.onerror = () => { try { ws.close(); } catch (_) {} };
+}
+function retry(c) {
+  clearTimeout(c.timer);
+  if (document.hidden) return;   // (iOS stops the page in the background: it connects again when it comes back)
+  c.timer = setTimeout(() => open(c), c.wait);
+  c.wait = Math.min(c.wait * 2, 30000);
+}
+function publish(ev) {
+  const msg = JSON.stringify(['EVENT', ev]);
+  let sent = 0;
+  for (const c of conns) if (c.open) { try { c.ws.send(msg); sent++; } catch (_) {} }
+  return sent;
+}
+function sign(kind, tags, content) { return NT.finalizeEvent({ kind, created_at: now(), tags, content }, S.sk); }
+function conv(peer) { return S.conv[peer] || (S.conv[peer] = NT.nip44.v2.utils.getConversationKey(S.sk, peer)); }
+function sealTo(peer, obj) { return sign(KIND_DIRECT, [['p', peer]], NT.nip44.v2.encrypt(JSON.stringify(obj), conv(peer))); }
+function bridge(obj) { return publish(sealTo(S.pk, obj)); }
+
+function learnName(n) {
+  S.name = n;
+  try { if (localStorage.getItem(STORE)) localStorage.setItem(STORE + '-name', n); } catch (_) {}
+}
+function presenceMaybe(force) {
+  // (the game sends its own presence with this key: only when the game isn't online does the phone show it)
+  if (now() - S.game.seen < ONLINE_WITHIN) return;
+  if (S.nameAuto && now() - S.startedAt < 20) return;  // (a moment for the game's presence and its name)
+  if (!force && now() - S.presenceAt < PRESENCE_EVERY) return;
+  const tags = [['t', TAG_PRESENCE], ['c', S.code.replace(/-/g, '')], ['n', S.name], ['g', 'mh4u'], ['h', '0']];
+  if (S.hello) tags.push(['x', 'hello']);
+  if (publish(sign(KIND_PRESENCE, tags, ''))) { S.hello = false; S.presenceAt = now(); }
+}
+
+// ---- events in
+const tag = (ev, n, i = 1) => { for (const t of ev.tags || []) if (t[0] === n && typeof t[i] === 'string') return t[i]; return ''; };
+function received(ev) {
+  if (!ev || typeof ev.id !== 'string' || S.seen.has(ev.id)) return;
+  if (!NT.verifyEvent(ev)) return;
+  S.seen.add(ev.id); S.seenOrder.push(ev.id);
+  if (S.seenOrder.length > 4000) S.seen.delete(S.seenOrder.shift());
+  const at = ev.created_at, from = String(ev.pubkey).toLowerCase();
+  if (at < now() - MAX_AGE || at > now() + MAX_AGE) return;
+  if (ev.kind === KIND_PRESENCE) {
+    if (tag(ev, 't') !== TAG_PRESENCE) return;
+    if (from === S.pk) {
+      const gn = clean(tag(ev, 'n'), 24);  // (the game's name for this key: the room nickname, when chat.txt has none)
+      if (S.nameAuto && gn && gn !== S.name) { learnName(gn); if (S.tab === 'room') showGame(); }
+      // (the game: online, in a room or not; the phone's own presence carries h 0 too, but only when the game is gone)
+      if (now() - S.presenceAt > 5 || tag(ev, 'h') === '1') { S.game.seen = Math.max(S.game.seen, at); S.game.inRoom = tag(ev, 'h') === '1'; showGame(); }
+      return;
+    }
+    S.online[from] = { at, name: clean(tag(ev, 'n'), 24), game: tag(ev, 'g'), hub: tag(ev, 'h') === '1' };
+    if (S.friends[from] && S.online[from].name) S.friends[from].name = S.online[from].name;
+    if (S.tab === 'friends' && !S.peer) render();
+    return;
+  }
+  if (ev.kind === KIND_CHANNEL) {
+    const t = tag(ev, 't');
+    const ch = t === TAG_GLOBAL ? 'global' : t === TAG_GAME ? 'general' : '';
+    if (!ch) return;
+    const text = clean(ev.content, MAX_TEXT), s = tag(ev, 's');
+    const line = { at, name: clean(tag(ev, 'n'), 24) || '?', text, mine: from === S.pk, game: tag(ev, 'g') };
+    if (s === '1' || s === '2') line.share = { kind: +s, a: clean(tag(ev, 's', 2), 128), b: clean(tag(ev, 's', 3), 64) };
+    if (!text && !line.share) return;
+    add(ch, line);
+    return;
+  }
+  if (ev.kind === KIND_DIRECT) {
+    if (tag(ev, 'p').toLowerCase() !== S.pk) return;
+    let m;
+    try { m = JSON.parse(NT.nip44.v2.decrypt(ev.content, conv(from))); } catch (_) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (from === S.pk) {                              // (the game's bridge)
+      if (m.k === 'room') { S.game.seen = Math.max(S.game.seen, at); S.game.bridgeAt = at; S.game.inRoom = true;
+        if (m.m && S.nameAuto && m.n) learnName(clean(m.n, 24));
+        add('room', { at, name: clean(m.n, 24) || '?', text: clean(m.x, 500), mine: !!m.m }); showGame(); }
+      else if (m.k === 'roomst') { S.game.seen = Math.max(S.game.seen, at); S.game.bridgeAt = at; S.game.inRoom = !!m.x; S.game.room = clean(m.x, 64); showGame(); if (S.tab === 'room') render(); }
+      return;                                         // ('say' and 'hello' are the phone's own)
+    }
+    const f = S.friends[from], n = clean(m.n, 24) || '?';
+    if (m.k === 'req') { addDm(from, { at, sys: true, text: n + ' ti ha aggiunto agli amici: accetta dal gioco (Amici).' }); return; }
+    if (m.k === 'acc') return;
+    if ((m.k !== 'msg' && m.k !== 'share') || !f) return;   // (only friends write privately, as in the game)
+    f.name = n;
+    const line = { at, name: n, text: clean(m.x, MAX_TEXT), mine: false };
+    if (m.k === 'share' && Array.isArray(m.s) && m.s.length === 3) line.share = { kind: m.s[0], a: clean(m.s[1], 128), b: clean(m.s[2], 64) };
+    if (!line.text && !line.share) return;
+    addDm(from, line);
+  }
+}
+function add(ch, line) {
+  const list = S.lines[ch];
+  if (line.mine && list.some(l => l.mine && l.text === line.text && Math.abs(l.at - line.at) <= 5 && l.local)) return; // (said here, back from a relay)
+  list.push(line); if (list.length > KEEP) list.shift();
+  if (S.tab !== ch || document.hidden) { if (!line.mine) S.unread[ch]++; showTabs(); }
+  if (S.tab === ch) render(true);
+}
+function addDm(peer, line) {
+  const list = S.dm[peer] || (S.dm[peer] = []);
+  list.push(line); if (list.length > KEEP) list.shift();
+  if (!(S.tab === 'friends' && S.peer === peer) && !line.mine) { S.dmUnread[peer] = (S.dmUnread[peer] || 0) + 1; showTabs(); }
+  if (S.tab === 'friends') render(true);
+}
+
+// ---- out
+function say(text) {
+  text = clean(text, MAX_TEXT);
+  if (!text) return false;
+  if (Date.now() - S.lastSend < 1500) { flash('Aspetta un attimo tra un messaggio e l\'altro.'); return false; }
+  let ok = 0;
+  if (S.tab === 'room') {
+    if (!S.game.inRoom) { flash('Il gioco non è in una stanza.'); return false; }
+    ok = bridge({ k: 'say', x: text });   // (the game says it in the room; it comes back from the room as yours)
+  } else if (S.tab === 'global' || S.tab === 'general') {
+    const ev = sign(KIND_CHANNEL, [['t', S.tab === 'global' ? TAG_GLOBAL : TAG_GAME], ['n', S.name], ['g', 'mh4u']], text);
+    ok = publish(ev);
+    if (ok) add(S.tab, { at: ev.created_at, name: S.name, text, mine: true, local: true, game: 'mh4u' });
+  } else if (S.tab === 'friends' && S.peer) {
+    ok = publish(sealTo(S.peer, { k: 'msg', n: S.name, x: text }));
+    if (ok) addDm(S.peer, { at: now(), name: S.name, text, mine: true });
+  }
+  if (!ok) { flash('Nessun server collegato: riprova tra poco.'); return false; }
+  S.lastSend = Date.now();
+  return true;
+}
+
+// ---- drawing
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function showRelays() {
+  const n = conns.filter(c => c.open).length;
+  $('relayst').innerHTML = `<span class="dot ${n ? 'on' : 'wait'}"></span>${n ? n + ' server' : 'collegamento…'}`;
+}
+function showGame() {
+  const on = now() - S.game.seen < ONLINE_WITHIN;
+  $('gamest').textContent = !on ? 'Gioco: non collegato' : S.game.inRoom ? 'Gioco: nella stanza' : 'Gioco: online';
+  if (S.tab === 'room') { const i = document.querySelector('.info'); if (i) i.innerHTML = roomInfo(); setSayEnabled(); }
+}
+function roomInfo() {
+  const on = now() - S.game.seen < ONLINE_WITHIN;
+  if (!on) return 'Il gioco non risponde: apri <b>MH4U-mod.exe</b> sul PC, con la chat accesa.';
+  if (!S.game.inRoom) return 'Il gioco è collegato ma <b>non è in una stanza</b>.';
+  return 'Nella stanza <b>' + esc(S.game.room || '') + '</b>: scrivi come <b>' + esc(S.name) + '</b>, dal gioco.';
+}
+function showTabs() {
+  const dm = Object.values(S.dmUnread).reduce((a, b) => a + b, 0);
+  for (const b of document.querySelectorAll('#tabs button')) {
+    const t = b.dataset.t, n = t === 'friends' ? dm : S.unread[t];
+    b.classList.toggle('sel', t === S.tab);
+    b.innerHTML = { room: 'Stanza', global: 'Global', general: 'MH4U', friends: 'Amici' }[t] + (n ? `<span class="badge">${n > 99 ? '99+' : n}</span>` : '');
+  }
+}
+function lineHtml(l) {
+  if (l.sys) return `<div class="ln sys">${esc(l.text)}</div>`;
+  const share = l.share ? `<div class="share">${l.share.kind === 2 ? 'Stanza condivisa' : 'Chiave condivisa'}: <b>${esc(l.share.a)}</b>${l.share.b ? ' · password <b>' + esc(l.share.b) + '</b>' : ''}</div>` : '';
+  return `<div class="ln${l.mine ? ' me' : ''}"><div class="who">${esc(l.mine ? 'Tu' : l.name)}${l.game && l.game !== 'mh4u' && S.tab === 'global' ? ' · ' + esc(l.game.toUpperCase()) : ''}<span class="t">${hhmm(l.at)}</span></div>${esc(l.text)}${share}</div>`;
+}
+function linesView(list, info, emptyText) {
+  return (info ? `<div class="info">${info}</div>` : '') +
+    `<div id="lines">${list.length ? list.map(lineHtml).join('') : `<div class="empty">${emptyText}</div>`}</div>` +
+    `<form class="say" id="sayf"><input id="msg" maxlength="200" placeholder="Scrivi…" autocomplete="off" enterkeyhint="send"><button>Invia</button></form>`;
+}
+function setSayEnabled() {
+  const i = $('msg'), b = document.querySelector('#sayf button');
+  if (!i) return;
+  const off = S.tab === 'room' && !S.game.inRoom;
+  i.disabled = b.disabled = off;
+  i.placeholder = off ? 'Il gioco non è in una stanza' : 'Scrivi…';
+}
+function render(keepInput) {
+  const m = $('main');
+  const draft = keepInput && $('msg') ? $('msg').value : '';
+  const hadFocus = keepInput && document.activeElement === $('msg');
+  if (S.tab === 'friends' && !S.peer) {
+    const keys = Object.keys(S.friends);
+    keys.sort((a, b) => (isOn(b) - isOn(a)) || S.friends[a].name.localeCompare(S.friends[b].name));
+    m.innerHTML = `<div class="info">Il tuo codice amico: <b>${esc(S.code)}</b></div><div class="friends">` +
+      (keys.length ? keys.map(k => `<button class="fr" data-k="${k}"><span class="dot ${isOn(k) ? 'on' : ''}"></span><span><div class="n">${esc(S.friends[k].name)}</div><div class="c">${isOn(k) ? (S.online[k].hub ? 'online, in una stanza' : 'online') : 'offline'}${S.friends[k].mutual ? '' : ' · non ancora reciproco'}</div></span>${S.dmUnread[k] ? `<span class="badge">${S.dmUnread[k]}</span>` : ''}</button>`).join('')
+        : '<div class="empty">Nessun amico in chat.txt. Gli amici si aggiungono dal gioco (chat → Amici), poi incolla di nuovo chat.txt.</div>') +
+      `</div><div class="menu"><button id="reset">Cambia identità</button></div>`;
+    return;
+  }
+  if (S.tab === 'friends') {
+    const f = S.friends[S.peer] || { name: '?' };
+    S.dmUnread[S.peer] = 0; showTabs();
+    m.innerHTML = `<button class="back" id="back">‹ Amici · ${esc(f.name)}</button>` + linesView(S.dm[S.peer] || [], '', 'Messaggi privati cifrati: solo tu e ' + esc(f.name) + ' li leggete.');
+  } else {
+    S.unread[S.tab] = 0; showTabs();
+    const info = S.tab === 'room' ? roomInfo() : S.tab === 'global' ? 'Global: tutti i giocatori di 4u-native e MHGU.' : 'MH4U: i giocatori di 4u-native.';
+    const empty = S.tab === 'room' ? 'Qui arrivano i messaggi della stanza in cui è il gioco, anche quelli degli amici su Citra.' : 'Nessun messaggio da quando hai aperto la pagina: la chat non tiene lo storico.';
+    m.innerHTML = linesView(S.lines[S.tab], info, empty);
+  }
+  setSayEnabled();
+  if (draft) $('msg').value = draft;
+  if (hadFocus) $('msg').focus({ preventScroll: true });
+  const L = $('lines'); if (L) L.scrollTop = L.scrollHeight;
+}
+const isOn = k => !!(S.online[k] && now() - S.online[k].at < ONLINE_WITHIN);
+let flashT = 0;
+function flash(t) {
+  const i = document.querySelector('.info');
+  if (!i) return;
+  i.innerHTML = '<b style="color:var(--warn)">' + esc(t) + '</b>';
+  clearTimeout(flashT); flashT = setTimeout(() => { if (S.tab === 'room') i.innerHTML = roomInfo(); else render(true); }, 2500);
+}
+
+// ---- events of the page
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.tab = b.dataset.t; S.peer = null; render();
+});
+$('main').addEventListener('click', e => {
+  const fr = e.target.closest('.fr'); if (fr) { S.peer = fr.dataset.k; render(); return; }
+  if (e.target.id === 'back') { S.peer = null; render(); return; }
+  if (e.target.id === 'reset') { try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + '-name'); } catch (_) {} location.reload(); }
+});
+$('main').addEventListener('submit', e => {
+  e.preventDefault();
+  const i = $('msg'); if (!i) return;
+  if (say(i.value)) i.value = '';
+  i.focus({ preventScroll: true });
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.sk) { connectAll(); bridge({ k: 'hello' }); } });
+addEventListener('online', () => S.sk && connectAll());
+setInterval(() => { if (!S.sk) return; presenceMaybe(false); showGame(); if (S.tab === 'friends' && !S.peer) render(); }, 15000);
+
+async function start(cfg, remember) {
+  S.sk = hexToBytes(cfg.secret);
+  S.pk = NT.getPublicKey(S.sk);
+  S.name = cfg.name || 'Cacciatore';
+  S.nameAuto = !cfg.name;  // (none in chat.txt: the game's own, as its presence gives it)
+  if (S.nameAuto) { try { S.name = localStorage.getItem(STORE + '-name') || S.name; } catch (_) {} }
+  S.relays = cfg.relays.length ? cfg.relays : DEFAULT_RELAYS;
+  S.friends = cfg.friends;
+  S.code = await friendCode(S.pk);
+  S.startedAt = now();
+  if (remember) { try { localStorage.setItem(STORE, JSON.stringify(cfg)); } catch (_) {} }
+  $('setup').style.display = 'none';
+  showTabs(); render(); showGame(); connectAll();
+}
+$('go').addEventListener('click', () => {
+  const cfg = parseChatTxt($('paste').value);
+  if (!cfg.secret) { $('err').textContent = 'Non trovo la riga "secret": incolla tutto il contenuto di chat.txt.'; return; }
+  $('paste').value = '';
+  start(cfg, $('remember').checked);
+});
+
+if (!NT) { document.body.innerHTML = '<p style="padding:20px">Non riesco a caricare la libreria della chat: controlla la connessione e ricarica.</p>'; }
+else {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (_) {}
+  if (saved && saved.secret) start(saved, false);
+  else $('setup').style.display = 'block';
+}
+}
+</script>
+</body>
+</html>
