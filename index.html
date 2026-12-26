@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -36,13 +36,13 @@ nav .badge{position:absolute;top:6px;margin-left:3px;background:var(--acc);color
 </style>
 <header>
   <h1>MH4U Chat</h1>
-  <div class="st"><div id="relayst"><span class="dot"></span>non collegato</div><div id="gamest">Gioco: ?</div></div>
+  <div class="st"><div id="relayst"><span class="dot"></span>offline</div><div id="gamest">Game: ?</div></div>
 </header>
 <nav id="tabs">
-  <button data-t="room" class="sel">Stanza</button>
+  <button data-t="room" class="sel">Room</button>
   <button data-t="global">Global</button>
   <button data-t="general">MH4U</button>
-  <button data-t="friends">Amici</button>
+  <button data-t="friends">Friends</button>
 </nav>
 
 <style>
@@ -85,18 +85,18 @@ form.say button:disabled,form.say input:disabled{opacity:.45}
 .menu button{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:var(--dim);font-size:13px;min-height:40px}
 </style>
 <div id="setup">
-  <h2>Chat di MH4U sul telefono</h2>
-  <p>Questa pagina usa la tua stessa identità della chat del gioco, quindi gli altri ti vedono come sempre.</p>
+  <h2>MH4U chat on your phone</h2>
+  <p>This page uses the same chat identity as your game, so everyone sees you as usual.</p>
   <ol>
-    <li>Sul PC apri <code>chat.txt</code> (accanto a <code>MH4U-mod.exe</code>, nella cartella del gioco) con il Blocco note.</li>
-    <li>Copia tutto il testo e mandalo al telefono (per esempio come nota a te stesso).</li>
-    <li>Incollalo qui sotto.</li>
+    <li>On your PC, open <code>chat.txt</code> (next to <code>MH4U-mod.exe</code>, in the game folder) with Notepad.</li>
+    <li>Copy all of it and send it to your phone (for example as a note to yourself).</li>
+    <li>Paste it below.</li>
   </ol>
-  <textarea id="paste" placeholder="Incolla qui il contenuto di chat.txt" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-  <label><input type="checkbox" id="remember" checked> Ricorda su questo telefono</label>
+  <textarea id="paste" placeholder="Paste the contents of chat.txt here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+  <label><input type="checkbox" id="remember" checked> Remember on this phone</label>
   <div class="err" id="err"></div>
-  <button class="go" id="go">Collegati</button>
-  <p style="margin-top:18px">La riga <code>secret</code> è la tua identità in chat: tienila solo per te. Senza "Ricorda" la pagina non salva niente e la dovrai incollare a ogni apertura.</p>
+  <button class="go" id="go">Connect</button>
+  <p style="margin-top:18px">The <code>secret</code> line is your chat identity: keep it to yourself. Without "Remember" the page saves nothing and you paste it each time you open it.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/nostr-tools@2.10.4/lib/nostr.bundle.js"></script>
@@ -121,7 +121,7 @@ const clean = (s, n) => {
   for (const ch of s) { if (new TextEncoder().encode(out + ch).length > n) break; out += ch; }
   return out;
 };
-const hhmm = t => new Date(t * 1000).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+const hhmm = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 // ---- state
 const S = {
@@ -267,7 +267,7 @@ function received(ev) {
       return;                                         // ('say' and 'hello' are the phone's own)
     }
     const f = S.friends[from], n = clean(m.n, 24) || '?';
-    if (m.k === 'req') { addDm(from, { at, sys: true, text: n + ' ti ha aggiunto agli amici: accetta dal gioco (Amici).' }); return; }
+    if (m.k === 'req') { addDm(from, { at, sys: true, text: n + ' added you as a friend: accept it in the game (Friends).' }); return; }
     if (m.k === 'acc') return;
     if ((m.k !== 'msg' && m.k !== 'share') || !f) return;   // (only friends write privately, as in the game)
     f.name = n;
@@ -295,10 +295,10 @@ function addDm(peer, line) {
 function say(text) {
   text = clean(text, MAX_TEXT);
   if (!text) return false;
-  if (Date.now() - S.lastSend < 1500) { flash('Aspetta un attimo tra un messaggio e l\'altro.'); return false; }
+  if (Date.now() - S.lastSend < 1500) { flash('Wait a moment between messages.'); return false; }
   let ok = 0;
   if (S.tab === 'room') {
-    if (!S.game.inRoom) { flash('Il gioco non è in una stanza.'); return false; }
+    if (!S.game.inRoom) { flash('The game is not in a room.'); return false; }
     ok = bridge({ k: 'say', x: text });   // (the game says it in the room; it comes back from the room as yours)
   } else if (S.tab === 'global' || S.tab === 'general') {
     const ev = sign(KIND_CHANNEL, [['t', S.tab === 'global' ? TAG_GLOBAL : TAG_GAME], ['n', S.name], ['g', 'mh4u']], text);
@@ -308,7 +308,7 @@ function say(text) {
     ok = publish(sealTo(S.peer, { k: 'msg', n: S.name, x: text }));
     if (ok) addDm(S.peer, { at: now(), name: S.name, text, mine: true });
   }
-  if (!ok) { flash('Nessun server collegato: riprova tra poco.'); return false; }
+  if (!ok) { flash('No server connected: try again in a moment.'); return false; }
   S.lastSend = Date.now();
   return true;
 }
@@ -317,43 +317,43 @@ function say(text) {
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function showRelays() {
   const n = conns.filter(c => c.open).length;
-  $('relayst').innerHTML = `<span class="dot ${n ? 'on' : 'wait'}"></span>${n ? n + ' server' : 'collegamento…'}`;
+  $('relayst').innerHTML = `<span class="dot ${n ? 'on' : 'wait'}"></span>${n ? n + (n > 1 ? ' servers' : ' server') : 'connecting…'}`;
 }
 function showGame() {
   const on = now() - S.game.seen < ONLINE_WITHIN;
-  $('gamest').textContent = !on ? 'Gioco: non collegato' : S.game.inRoom ? 'Gioco: nella stanza' : 'Gioco: online';
+  $('gamest').textContent = !on ? 'Game: offline' : S.game.inRoom ? 'Game: in a room' : 'Game: online';
   if (S.tab === 'room') { const i = document.querySelector('.info'); if (i) i.innerHTML = roomInfo(); setSayEnabled(); }
 }
 function roomInfo() {
   const on = now() - S.game.seen < ONLINE_WITHIN;
-  if (!on) return 'Il gioco non risponde: apri <b>MH4U-mod.exe</b> sul PC, con la chat accesa.';
-  if (!S.game.inRoom) return 'Il gioco è collegato ma <b>non è in una stanza</b>.';
-  return 'Nella stanza <b>' + esc(S.game.room || '') + '</b>: scrivi come <b>' + esc(S.name) + '</b>, dal gioco.';
+  if (!on) return 'The game is not answering: open <b>MH4U-mod.exe</b> on your PC, with the chat on.';
+  if (!S.game.inRoom) return 'The game is online but <b>not in a room</b>.';
+  return 'In the room <b>' + esc(S.game.room || '') + '</b>: you write as <b>' + esc(S.name) + '</b>, through the game.';
 }
 function showTabs() {
   const dm = Object.values(S.dmUnread).reduce((a, b) => a + b, 0);
   for (const b of document.querySelectorAll('#tabs button')) {
     const t = b.dataset.t, n = t === 'friends' ? dm : S.unread[t];
     b.classList.toggle('sel', t === S.tab);
-    b.innerHTML = { room: 'Stanza', global: 'Global', general: 'MH4U', friends: 'Amici' }[t] + (n ? `<span class="badge">${n > 99 ? '99+' : n}</span>` : '');
+    b.innerHTML = { room: 'Room', global: 'Global', general: 'MH4U', friends: 'Friends' }[t] + (n ? `<span class="badge">${n > 99 ? '99+' : n}</span>` : '');
   }
 }
 function lineHtml(l) {
   if (l.sys) return `<div class="ln sys">${esc(l.text)}</div>`;
-  const share = l.share ? `<div class="share">${l.share.kind === 2 ? 'Stanza condivisa' : 'Chiave condivisa'}: <b>${esc(l.share.a)}</b>${l.share.b ? ' · password <b>' + esc(l.share.b) + '</b>' : ''}</div>` : '';
-  return `<div class="ln${l.mine ? ' me' : ''}"><div class="who">${esc(l.mine ? 'Tu' : l.name)}${l.game && l.game !== 'mh4u' && S.tab === 'global' ? ' · ' + esc(l.game.toUpperCase()) : ''}<span class="t">${hhmm(l.at)}</span></div>${esc(l.text)}${share}</div>`;
+  const share = l.share ? `<div class="share">${l.share.kind === 2 ? 'Shared room' : 'Shared key'}: <b>${esc(l.share.a)}</b>${l.share.b ? ' · password <b>' + esc(l.share.b) + '</b>' : ''}</div>` : '';
+  return `<div class="ln${l.mine ? ' me' : ''}"><div class="who">${esc(l.mine ? 'You' : l.name)}${l.game && l.game !== 'mh4u' && S.tab === 'global' ? ' · ' + esc(l.game.toUpperCase()) : ''}<span class="t">${hhmm(l.at)}</span></div>${esc(l.text)}${share}</div>`;
 }
 function linesView(list, info, emptyText) {
   return (info ? `<div class="info">${info}</div>` : '') +
     `<div id="lines">${list.length ? list.map(lineHtml).join('') : `<div class="empty">${emptyText}</div>`}</div>` +
-    `<form class="say" id="sayf"><input id="msg" maxlength="200" placeholder="Scrivi…" autocomplete="off" enterkeyhint="send"><button>Invia</button></form>`;
+    `<form class="say" id="sayf"><input id="msg" maxlength="200" placeholder="Message…" autocomplete="off" enterkeyhint="send"><button>Send</button></form>`;
 }
 function setSayEnabled() {
   const i = $('msg'), b = document.querySelector('#sayf button');
   if (!i) return;
   const off = S.tab === 'room' && !S.game.inRoom;
   i.disabled = b.disabled = off;
-  i.placeholder = off ? 'Il gioco non è in una stanza' : 'Scrivi…';
+  i.placeholder = off ? 'The game is not in a room' : 'Message…';
 }
 function render(keepInput) {
   const m = $('main');
@@ -362,20 +362,20 @@ function render(keepInput) {
   if (S.tab === 'friends' && !S.peer) {
     const keys = Object.keys(S.friends);
     keys.sort((a, b) => (isOn(b) - isOn(a)) || S.friends[a].name.localeCompare(S.friends[b].name));
-    m.innerHTML = `<div class="info">Il tuo codice amico: <b>${esc(S.code)}</b></div><div class="friends">` +
-      (keys.length ? keys.map(k => `<button class="fr" data-k="${k}"><span class="dot ${isOn(k) ? 'on' : ''}"></span><span><div class="n">${esc(S.friends[k].name)}</div><div class="c">${isOn(k) ? (S.online[k].hub ? 'online, in una stanza' : 'online') : 'offline'}${S.friends[k].mutual ? '' : ' · non ancora reciproco'}</div></span>${S.dmUnread[k] ? `<span class="badge">${S.dmUnread[k]}</span>` : ''}</button>`).join('')
-        : '<div class="empty">Nessun amico in chat.txt. Gli amici si aggiungono dal gioco (chat → Amici), poi incolla di nuovo chat.txt.</div>') +
-      `</div><div class="menu"><button id="reset">Cambia identità</button></div>`;
+    m.innerHTML = `<div class="info">Your friend code: <b>${esc(S.code)}</b></div><div class="friends">` +
+      (keys.length ? keys.map(k => `<button class="fr" data-k="${k}"><span class="dot ${isOn(k) ? 'on' : ''}"></span><span><div class="n">${esc(S.friends[k].name)}</div><div class="c">${isOn(k) ? (S.online[k].hub ? 'online, in a room' : 'online') : 'offline'}${S.friends[k].mutual ? '' : ' · not mutual yet'}</div></span>${S.dmUnread[k] ? `<span class="badge">${S.dmUnread[k]}</span>` : ''}</button>`).join('')
+        : '<div class="empty">No friends in chat.txt. Add friends in the game (chat → Friends), then paste chat.txt again.</div>') +
+      `</div><div class="menu"><button id="reset">Change identity</button></div>`;
     return;
   }
   if (S.tab === 'friends') {
     const f = S.friends[S.peer] || { name: '?' };
     S.dmUnread[S.peer] = 0; showTabs();
-    m.innerHTML = `<button class="back" id="back">‹ Amici · ${esc(f.name)}</button>` + linesView(S.dm[S.peer] || [], '', 'Messaggi privati cifrati: solo tu e ' + esc(f.name) + ' li leggete.');
+    m.innerHTML = `<button class="back" id="back">‹ Friends · ${esc(f.name)}</button>` + linesView(S.dm[S.peer] || [], '', 'Private messages are encrypted: only you and ' + esc(f.name) + ' can read them.');
   } else {
     S.unread[S.tab] = 0; showTabs();
-    const info = S.tab === 'room' ? roomInfo() : S.tab === 'global' ? 'Global: tutti i giocatori di 4u-native e MHGU.' : 'MH4U: i giocatori di 4u-native.';
-    const empty = S.tab === 'room' ? 'Qui arrivano i messaggi della stanza in cui è il gioco, anche quelli degli amici su Citra.' : 'Nessun messaggio da quando hai aperto la pagina: la chat non tiene lo storico.';
+    const info = S.tab === 'room' ? roomInfo() : S.tab === 'global' ? 'Global: every 4u-native and MHGU port player.' : 'MH4U: 4u-native players.';
+    const empty = S.tab === 'room' ? 'Messages from the room your game is in show up here, Citra players included.' : 'No messages since you opened the page: the chat keeps no history.';
     m.innerHTML = linesView(S.lines[S.tab], info, empty);
   }
   setSayEnabled();
@@ -415,7 +415,7 @@ setInterval(() => { if (!S.sk) return; presenceMaybe(false); showGame(); if (S.t
 async function start(cfg, remember) {
   S.sk = hexToBytes(cfg.secret);
   S.pk = NT.getPublicKey(S.sk);
-  S.name = cfg.name || 'Cacciatore';
+  S.name = cfg.name || 'Hunter';
   S.nameAuto = !cfg.name;  // (none in chat.txt: the game's own, as its presence gives it)
   if (S.nameAuto) { try { S.name = localStorage.getItem(STORE + '-name') || S.name; } catch (_) {} }
   S.relays = cfg.relays.length ? cfg.relays : DEFAULT_RELAYS;
@@ -428,12 +428,12 @@ async function start(cfg, remember) {
 }
 $('go').addEventListener('click', () => {
   const cfg = parseChatTxt($('paste').value);
-  if (!cfg.secret) { $('err').textContent = 'Non trovo la riga "secret": incolla tutto il contenuto di chat.txt.'; return; }
+  if (!cfg.secret) { $('err').textContent = 'No "secret" line found: paste the whole contents of chat.txt.'; return; }
   $('paste').value = '';
   start(cfg, $('remember').checked);
 });
 
-if (!NT) { document.body.innerHTML = '<p style="padding:20px">Non riesco a caricare la libreria della chat: controlla la connessione e ricarica.</p>'; }
+if (!NT) { document.body.innerHTML = '<p style="padding:20px">Could not load the chat library: check your connection and reload.</p>'; }
 else {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (_) {}

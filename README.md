@@ -1,5 +1,5 @@
-# MH4U Chat (telefono)
+# MH4U Chat (phone)
 
-Pagina per leggere e scrivere nella chat di 4u-native dal telefono: Global, MH4U, amici e, con `MH4U-mod.exe` aperto, la chat della stanza.
+A page to read and write in the 4u-native chat from your phone: Global, MH4U, friends and, with `MH4U-mod.exe` open, the room chat.
 
-La chiave (la riga `secret` di `chat.txt`) resta solo sul telefono: la pagina non la manda da nessuna parte e qui non c'è niente di personale.
+Your key (the `secret` line of `chat.txt`) stays on your phone only: the page never sends it anywhere, and nothing personal is stored here.
